@@ -412,3 +412,18 @@ li a {
 }
 ```
 This stylesheet is referenced above in the index.html example. Images are also stored in the static directory, but in their own subdirectory of each app. For example, the image referenced above is stored as ```mysite/polls/static/polls/images/background.gif```.
+## Fixing Migrations
+- Remove the migration files and __pycache__ folder in the migrations folder.
+- Remove the tables and migrations:
+```sh
+python manage.py dbshell --settings=<MY_SITE>.migration_settings
+```
+```sql
+DROP TABLE <TABLE_NAME>;
+DELETE FROM django_migrations WHERE app = '<MY_APP>';
+```
+- Rerun the migrations:
+```sh
+python manage.py makemigrations
+python manage.py migrate --settings=<MY_SITE>.migration_settings
+```
