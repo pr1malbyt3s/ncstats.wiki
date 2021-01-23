@@ -83,37 +83,37 @@ DROP USER django_migrate;
 - Create a password storage method:
   - Add the following to settings.py:
   ```python
-  import json
-  from django.core.exceptions import ImproperlyConfigured
-  
-  with open(os.path.join(BASE_DIR, 'secrets.json')) as secrets_file:
-      secrets = json.load(secrets_file)
+  from dotenv import load_dotenv
+  from pathlib import Path
+  import os
 
-  def get_secret(setting, secrets=secrets):
-      """Get secret setting"""
-      try:
-          return secrets[setting]
-      except KeyError:
-          raise ImproperlyConfigured("Set the {} setting".format(setting))
+  # Build paths inside the project like this: BASE_DIR / 'subdir'.
+  BASE_DIR = Path(__file__).resolve().parent.parent
+  load_dotenv(os.path.join(BASE_DIR, '.env'))
+
+  SECRET_KEY = os.getenv('SECRET_KEY')
   ```
-  - Add a secrets.json file in the base path with the following contents:
-  ```json
-  {
-  	"APP_PASS": "<django_app_pass>",
-  	"MIGRATE_PASS": "<django_migrate_pass>",
-  	"SECRET_KEY": "<secret_key>"
-  }
+  - Add a .env file in the base path with the following contents:
+  ```sh
+  APP_USER = "django_app"
+  APP_PASS = "<PASSWORD>"
+  MIGRATE_USER = "django_migrate"
+  MIGRATE_PASS = "<PASSWORD>"
+  DB_NAME = "djangodb"
+  HOST_IP = "127.0.0.1"
+  HOST_PORT = "5432"
+  SECRET_KEY = "<SECRET_KEY>"
   ```
 - Alter the Django settings.py DATABASES:
 ```python
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'djangodb',
-        'USER': 'django_app',
-        'PASSWORD': get_secret('APP_PASS'),
-        'HOST': '127.0.0.1',
-        'PORT': '5432'
+        'NAME': os.getenv('DB_NAME'),
+        'USER': os.getenv('APP_USER'),
+        'PASSWORD': os.getenv('APP_PASS'),
+        'HOST': os.getenv('HOST_IP'),
+        'PORT': os.getenv('HOST_PORT')
     }
 }
 ```
@@ -121,8 +121,8 @@ DATABASES = {
 ```python
 from .settings import *
 
-DATABASES["default"]["USER"] = 'django_migrate'
-DATABASES["default"]["PASSWORD"] = get_secret('MIGRATE_PASS')
+DATABASES["default"]["USER"] = os.getenv('MIGRATE_USER')
+DATABASES["default"]["PASSWORD"] = os.getenv('MIGRATE_PASS')
 ```
 - Perform database migrations:
 ```python manage.py migrate --settings=<MYSITE>.migration_settings```
